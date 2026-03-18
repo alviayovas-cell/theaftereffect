@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduRes — Resource Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --surface2: #eeece7;
+    --border: #ddd9d0;
+    --ink: #1a1714;
+    --ink2: #5a5650;
+    --ink3: #8a8680;
+    --accent: #2563b0;
+    --accent-light: #dbeafe;
+    --green: #166534;
+    --green-bg: #dcfce7;
+    --red: #991b1b;
+    --red-bg: #fee2e2;
+    --orange: #92400e;
+    --orange-bg: #fef3c7;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── Sidebar ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .logo-mark {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .logo-mark span { color: #60a5fa; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 2px; }
+
+  .nav { padding: 16px 12px; flex: 1; }
+
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.3);
+    padding: 8px 12px 6px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: rgba(96,165,250,0.15); color: #60a5fa; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ── Main ── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+  .hamburger {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--ink);
+  }
+
+  .content { padding: 32px; flex: 1; }
+
+  /* ── Panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Stats ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .stat-icon.blue { background: #dbeafe; }
+  .stat-icon.green { background: var(--green-bg); }
+  .stat-icon.red { background: var(--red-bg); }
+  .stat-icon.orange { background: var(--orange-bg); }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-label { font-size: 12px; color: var(--ink2); margin-top: 3px; }
+
+  /* ── Search & Filters ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink3); font-size: 14px; }
+
+  select.filter {
+    padding: 9px 32px 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a8680' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+
+  /* ── Resource Grid ── */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .resource-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: box-shadow 0.15s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .resource-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+
+  .resource-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .resource-card.available::before { background: #22c55e; }
+  .resource-card.booked::before { background: #ef4444; }
+  .resource-card.overdue::before { background: #f59e0b; }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: var(--surface2);
+  }
+
+  .status-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge-available { background: var(--green-bg); color: var(--green); }
+  .badge-booked { background: var(--red-bg); color: var(--red); }
+  .badge-overdue { background: var(--orange-bg); color: var(--orange); }
+
+  .resource-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .resource-meta {
+    font-size: 12px;
+    color: var(--ink3);
+    margin-bottom: 14px;
+  }
+
+  .resource-info { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink2);
+  }
+
+  .info-row .label { color: var(--ink3); min-width: 80px; }
+
+  .card-actions { display: flex; gap: 8px; }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #1d4ed8; }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink2);
+  }
+
+  .btn-outline:hover { background: var(--surface2); border-color: var(--ink3); }
+
+  .btn-danger {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #fca5a5;
+  }
+
+  .btn-danger:hover { background: #fecaca; }
+
+  .btn-success {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid #86efac;
+  }
+
+  .btn-success:hover { background: #bbf7d0; }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-icon { padding: 6px; border-radius: 6px; font-size: 14px; }
+
+  .btn-full { width: 100%; justify-content: center; padding: 11px; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    padding: 24px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    background: var(--surface2);
+    border: none;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink2);
+    transition: background 0.15s;
+  }
+
+  .modal-close:hover { background: var(--border); }
+
+  .modal-body { padding: 20px 24px 24px; }
+
+  /* ── Forms ── */
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,176,0.08); }
+
+  .form-hint { font-size: 11.5px; color: var(--ink3); margin-top: 4px; }
+  .form-error { font-size: 11.5px; color: var(--red); margin-top: 4px; display: none; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .form-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ── Bookings Table ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--surface2);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 13px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+    color: var(--ink);
+  }
+
+  .cell-main { font-weight: 500; }
+  .cell-sub { font-size: 11.5px; color: var(--ink3); margin-top: 1px; }
+
+  /* ── Toast ── */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toast {
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.25s ease;
+    min-width: 260px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .toast-success { background: #166534; color: #fff; }
+  .toast-error { background: #991b1b; color: #fff; }
+  .toast-info { background: var(--ink); color: #fff; }
+
+  /* ── Confirm Dialog ── */
+  .confirm-modal .modal { max-width: 380px; }
+  .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ── Empty State ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink3);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink2); margin-bottom: 6px; }
+  .empty-desc { font-size: 13px; }
+
+  /* ── Section Header ── */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .section-sub { font-size: 13px; color: var(--ink3); margin-top: 2px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+
+  .tab {
+    flex: 1;
+    padding: 8px 16px;
+    text-align: center;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    color: var(--ink2);
+    font-family: inherit;
+  }
+
+  .tab.active { background: var(--surface); box-shadow: var(--shadow); color: var(--ink); }
+
+  /* ── Overdue alert ── */
+  .overdue-alert {
+    background: var(--orange-bg);
+    border: 1px solid #fcd34d;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--orange);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Timeline indicator ── */
+  .timeline-bar {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .timeline-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+  }
+
+  .timeline-fill.overdue { background: #f59e0b; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .topbar { padding: 0 20px; }
+    .hamburger { display: block; }
+    .content { padding: 20px; }
+  }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .resource-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Overlay for mobile sidebar ── */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 99;
+  }
+
+  .sidebar-overlay.open { display: block; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">SRAS<span></span></div>
+      <div class="logo-sub">Smart Resource Allocation System </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section-label">Menu</div>
+      <button class="nav-item active" onclick="showPanel('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPanel('book')">
+        <span class="icon">📅</span> Book a Resource
+      </button>
+      <button class="nav-item" onclick="showPanel('mybookings')">
+        <span class="icon">🎫</span> My Bookings
+      </button>
+      <div class="nav-section-label" style="margin-top:16px">Admin</div>
+      <button class="nav-item" onclick="showPanel('admin')">
+        <span class="icon">⚙️</span> Admin Panel
+      </button>
+      <button class="nav-item" onclick="showPanel('resources')">
+        <span class="icon">🗄️</span> Manage Resources
+      </button>
+    </nav>
+    <div class="sidebar-footer">EduRes v1.0 &nbsp;·&nbsp; 2025</div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openBookingModal()">＋ New Booking</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ── Dashboard Panel ── -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">🗂️</div>
+            <div>
+              <div class="stat-num" id="stat-total">0</div>
+              <div class="stat-label">Total Resources</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div>
+              <div class="stat-num" id="stat-available">0</div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red">🔒</div>
+            <div>
+              <div class="stat-num" id="stat-booked">0</div>
+              <div class="stat-label">Booked</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">⚠️</div>
+            <div>
+              <div class="stat-num" id="stat-overdue">0</div>
+              <div class="stat-label">Overdue</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search resources…" id="search-input" oninput="renderResourceGrid()">
+          </div>
+          <select class="filter" id="filter-type" onchange="renderResourceGrid()">
+            <option value="">All Types</option>
+            <option value="Projector">Projectors</option>
+            <option value="Lab Equipment">Lab Equipment</option>
+            <option value="Camera">Cameras</option>
+            <option value="Other">Other</option>
+          </select>
+          <select class="filter" id="filter-status" onchange="renderResourceGrid()">
+            <option value="">All Status</option>
+            <option value="available">Available</option>
+            <option value="booked">Booked</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+
+        <div class="resource-grid" id="resource-grid"></div>
+      </div>
+
+      <!-- ── Book Panel ── -->
+      <div class="panel" id="panel-book">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Book a Resource</div>
+            <div class="section-sub">Fill in the form to request a resource</div>
+          </div>
+        </div>
+
+        <div style="max-width:560px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:28px;">
+          <div class="form-group">
+            <label class="form-label">Resource</label>
+            <select class="form-control" id="book-resource">
+              <option value="">— Select an available resource —</option>
+            </select>
+            <div class="form-hint">Only available resources are listed</div>
+          </div>
+
+          <div class="form-divider"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name</label>
+              <input class="form-control" type="text" id="book-name" placeholder="e.g. Rahul Sharma">
+              <div class="form-error" id="err-name">Required</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Roll / ID No.</label>
+              <input class="form-control" type="text" id="book-roll" placeholder="e.g. 21CS042">
+              <div class="form-error" id="err-roll">Required</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Contact (Phone / Email)</label>
+            <input class="form-control" type="text" id="book-contact" placeholder="e.g. 9876543210">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Purpose / Description</label>
+            <input class="form-control" type="text" id="book-purpose" placeholder="e.g. Lab demo for Physics class">
+          </div>
+
+          <div class="form-divider"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Pickup Date & Time</label>
+              <input class="form-control" type="datetime-local" id="book-pickup">
+              <div class="form-error" id="err-pickup">Select pickup time</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Return Date & Time</label>
+              <input class="form-control" type="datetime-local" id="book-return">
+              <div class="form-error" id="err-return">Return must be after pickup</div>
+            </div>
+          </div>
+
+          <div class="form-error" id="err-conflict" style="margin-bottom:12px;font-size:13px;padding:10px;background:var(--red-bg);border-radius:6px;"></div>
+
+          <button class="btn btn-primary btn-full" onclick="submitBooking()">📅 Confirm Booking</button>
+        </div>
+      </div>
+
+      <!-- ── My Bookings ── -->
+      <div class="panel" id="panel-mybookings">
+        <div class="section-header">
+          <div>
+            <div class="section-title">My Bookings</div>
+            <div class="section-sub">View and manage your resource bookings</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="max-width:280px;margin-bottom:20px;">
+          <input class="form-control" type="text" id="my-roll-search" placeholder="Enter Roll No. to view bookings">
+          <div style="margin-top:8px;">
+            <button class="btn btn-primary btn-sm" onclick="filterMyBookings()">Search</button>
+          </div>
+        </div>
+
+        <div id="my-bookings-table"></div>
+      </div>
+
+      <!-- ── Admin Panel ── -->
+      <div class="panel" id="panel-admin">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Admin Panel</div>
+            <div class="section-sub">Manage all bookings and resource returns</div>
+          </div>
+        </div>
+
+        <div id="overdue-alert-container"></div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchAdminTab('upcoming', this)">Upcoming</button>
+          <button class="tab" onclick="switchAdminTab('active', this)">Active</button>
+          <button class="tab" onclick="switchAdminTab('completed', this)">Completed</button>
+          <button class="tab" onclick="switchAdminTab('all', this)">All</button>
+        </div>
+
+        <div id="admin-bookings-table"></div>
+      </div>
+
+      <!-- ── Manage Resources Panel ── -->
+      <div class="panel" id="panel-resources">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Manage Resources</div>
+            <div class="section-sub">Add, edit or remove equipment from inventory</div>
+          </div>
+          <button class="btn btn-primary" onclick="openAddResourceModal()">＋ Add Resource</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Resource Name</th>
+                <th>Type</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Location</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resources-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- .content -->
+  </div><!-- .main -->
+</div><!-- .layout -->
+
+<!-- ── Booking Modal ── -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Booking</div>
+      <button class="modal-close" onclick="closeModal('bookingModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Resource</label>
+        <select class="form-control" id="modal-resource"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input class="form-control" type="text" id="modal-name" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Roll / ID No.</label>
+          <input class="form-control" type="text" id="modal-roll" placeholder="e.g. 21CS042">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contact</label>
+        <input class="form-control" type="text" id="modal-contact" placeholder="Phone or email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Purpose</label>
+        <input class="form-control" type="text" id="modal-purpose" placeholder="Reason for booking">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Pickup</label>
+          <input class="form-control" type="datetime-local" id="modal-pickup">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Return</label>
+          <input class="form-control" type="datetime-local" id="modal-return">
+        </div>
+      </div>
+      <div class="form-error" id="modal-err" style="margin-bottom:12px;font-size:13px;padding:10px;background:var(--red-bg);border-radius:6px;"></div>
+      <button class="btn btn-primary btn-full" onclick="submitModalBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add/Edit Resource Modal ── -->
+<div class="modal-overlay" id="resourceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="resource-modal-title">Add Resource</div>
+      <button class="modal-close" onclick="closeModal('resourceModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="res-edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Resource Name</label>
+          <input class="form-control" type="text" id="res-name" placeholder="e.g. Epson Projector">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-control" id="res-type">
+            <option>Projector</option>
+            <option>Lab Equipment</option>
+            <option>Camera</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Quantity</label>
+          <input class="form-control" type="number" id="res-qty" value="1" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-control" type="text" id="res-location" placeholder="e.g. Room 204">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description (optional)</label>
+        <input class="form-control" type="text" id="res-desc" placeholder="Extra details">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveResource()" style="margin-top:8px;">Save Resource</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Modal ── -->
+<div class="modal-overlay confirm-modal" id="confirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-title">Are you sure?</div>
+      <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message" style="color:var(--ink2);font-size:14px;line-height:1.6;"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok-btn" onclick="">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA LAYER
+// ═══════════════════════════════════════════
+
+const RESOURCES_KEY = 'erms_resources';
+const BOOKINGS_KEY  = 'erms_bookings';
+
+function loadResources() {
+  return JSON.parse(localStorage.getItem(RESOURCES_KEY) || '[]');
+}
+function saveResources(data) {
+  localStorage.setItem(RESOURCES_KEY, JSON.stringify(data));
+}
+function loadBookings() {
+  return JSON.parse(localStorage.getItem(BOOKINGS_KEY) || '[]');
+}
+function saveBookings(data) {
+  localStorage.setItem(BOOKINGS_KEY, JSON.stringify(data));
+}
+
+// ── Seed data ──
+function seedData() {
+  if (loadResources().length === 0) {
+    const now = Date.now();
+    const resources = [
+      { id: 'R001', name: 'Epson EB-X41 Projector', type: 'Projector', qty: 1, location: 'AV Room 101', desc: 'HD projector with HDMI & VGA', icon: '📽️' },
+      { id: 'R002', name: 'BenQ MH733 Projector', type: 'Projector', qty: 1, location: 'Seminar Hall', desc: '1080p Full HD projector', icon: '📽️' },
+      { id: 'R003', name: 'Acer X118H Projector', type: 'Projector', qty: 1, location: 'Class Block B', desc: 'Budget SVGA projector', icon: '📽️' },
+      { id: 'R004', name: 'Digital Oscilloscope', type: 'Lab Equipment', qty: 2, location: 'Electronics Lab', desc: '100MHz dual-channel scope', icon: '🔬' },
+      { id: 'R005', name: 'Function Generator', type: 'Lab Equipment', qty: 2, location: 'Electronics Lab', desc: '5MHz signal generator', icon: '🔬' },
+      { id: 'R006', name: 'Vernier Caliper Set', type: 'Lab Equipment', qty: 5, location: 'Physics Lab', desc: 'Digital & analog calipers', icon: '📏' },
+      { id: 'R007', name: 'Canon EOS 1500D Camera', type: 'Camera', qty: 2, location: 'Media Room', desc: 'DSLR camera with kit lens', icon: '📷' },
+      { id: 'R008', name: 'Raspberry Pi 4 Kit', type: 'Lab Equipment', qty: 3, location: 'CS Lab', desc: '4GB RAM with accessories', icon: '💻' },
+    ];
+    saveResources(resources);
+
+    // Add one sample active booking
+    const bookings = [{
+      id: 'B001',
+      resourceId: 'R001',
+      resourceName: 'Epson EB-X41 Projector',
+      userName: 'Prof. Anand Kumar',
+      rollNo: 'FAC-001',
+      contact: '9876543210',
+      purpose: 'Lecture on Thermodynamics',
+      pickupTime: new Date(Date.now() - 2*3600*1000).toISOString(),
+      returnTime: new Date(Date.now() + 4*3600*1000).toISOString(),
+      status: 'active',
+      bookedAt: new Date(Date.now() - 3*3600*1000).toISOString()
+    }];
+    saveBookings(bookings);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  STATUS HELPERS
+// ═══════════════════════════════════════════
+
+function getResourceStatus(resourceId) {
+  const bookings = loadBookings();
+  const now = new Date();
+
+  const active = bookings.find(b =>
+    b.resourceId === resourceId &&
+    b.status === 'active' &&
+    new Date(b.pickupTime) <= now &&
+    new Date(b.returnTime) >= now
+  );
+  if (active) {
+    const overdue = new Date(active.returnTime) < now;
+    return overdue ? { status: 'overdue', booking: active } : { status: 'booked', booking: active };
+  }
+
+  const upcoming = bookings.find(b =>
+    b.resourceId === resourceId &&
+    b.status === 'active' &&
+    new Date(b.pickupTime) > now
+  );
+  if (upcoming) return { status: 'booked', booking: upcoming };
+
+  return { status: 'available', booking: null };
+}
+
+function hasConflict(resourceId, pickup, returnTime, excludeId = null) {
+  const bookings = loadBookings();
+  const p = new Date(pickup), r = new Date(returnTime);
+  return bookings.some(b => {
+    if (b.resourceId !== resourceId) return false;
+    if (b.status !== 'active') return false;
+    if (excludeId && b.id === excludeId) return false;
+    const bp = new Date(b.pickupTime), br = new Date(b.returnTime);
+    return p < br && r > bp; // overlap check
+  });
+}
+
+function updateStats() {
+  const resources = loadResources();
+  let avail = 0, booked = 0, overdue = 0;
+  resources.forEach(r => {
+    const s = getResourceStatus(r.id).status;
+    if (s === 'available') avail++;
+    else if (s === 'booked') booked++;
+    else if (s === 'overdue') overdue++;
+  });
+  document.getElementById('stat-total').textContent = resources.length;
+  document.getElementById('stat-available').textContent = avail;
+  document.getElementById('stat-booked').textContent = booked;
+  document.getElementById('stat-overdue').textContent = overdue;
+}
+
+// ═══════════════════════════════════════════
+//  RENDER FUNCTIONS
+// ═══════════════════════════════════════════
+
+function renderResourceGrid() {
+  const resources = loadResources();
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const typeF = document.getElementById('filter-type').value;
+  const statusF = document.getElementById('filter-status').value;
+
+  let filtered = resources.filter(r => {
+    const matchSearch = r.name.toLowerCase().includes(search) || r.id.toLowerCase().includes(search);
+    const matchType = !typeF || r.type === typeF;
+    const { status } = getResourceStatus(r.id);
+    const matchStatus = !statusF || status === statusF;
+    return matchSearch && matchType && matchStatus;
+  });
+
+  const grid = document.getElementById('resource-grid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">No resources found</div>
+      <div class="empty-desc">Try adjusting your search or filters</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(r => {
+    const { status, booking } = getResourceStatus(r.id);
+    const badgeClass = status === 'available' ? 'badge-available' : status === 'booked' ? 'badge-booked' : 'badge-overdue';
+    const badgeText = status.charAt(0).toUpperCase() + status.slice(1);
+
+    let infoRows = `
+      <div class="info-row"><span class="label">ID:</span>${r.id}</div>
+      <div class="info-row"><span class="label">Type:</span>${r.type}</div>
+      <div class="info-row"><span class="label">Location:</span>${r.location}</div>
+    `;
+
+    if (booking) {
+      infoRows += `
+        <div class="info-row"><span class="label">Booked by:</span>${booking.userName}</div>
+        <div class="info-row"><span class="label">Return:</span>${fmtDT(booking.returnTime)}</div>
+      `;
+    }
+
+    let progressHtml = '';
+    if (booking && status !== 'available') {
+      const total = new Date(booking.returnTime) - new Date(booking.pickupTime);
+      const elapsed = Date.now() - new Date(booking.pickupTime);
+      const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
+      const overdueClass = status === 'overdue' ? 'overdue' : '';
+      progressHtml = `<div class="timeline-bar"><div class="timeline-fill ${overdueClass}" style="width:${pct}%"></div></div>`;
+    }
+
+    const actions = status === 'available'
+      ? `<button class="btn btn-primary btn-sm" onclick="quickBook('${r.id}')">Book</button>`
+      : `<button class="btn btn-success btn-sm" onclick="returnResource('${booking.id}', '${r.id}')">Return</button>`;
+
+    return `<div class="resource-card ${status}">
+      <div class="card-header">
+        <div class="card-icon">${r.icon || '📦'}</div>
+        <span class="status-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="resource-name">${r.name}</div>
+      <div class="resource-meta">${r.type} · Qty: ${r.qty}</div>
+      <div class="resource-info">${infoRows}</div>
+      ${progressHtml}
+      <div class="card-actions" style="margin-top:14px">
+        ${actions}
+        <button class="btn btn-outline btn-sm btn-icon" onclick="editResource('${r.id}')" title="Edit">✏️</button>
+        <button class="btn btn-outline btn-sm btn-icon" onclick="deleteResource('${r.id}')" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderResourcesTable() {
+  const resources = loadResources();
+  const tbody = document.getElementById('resources-tbody');
+
+  if (resources.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">No resources yet</div><div class="empty-desc">Add your first resource above</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = resources.map(r => {
+    const { status } = getResourceStatus(r.id);
+    const badge = `<span class="status-badge badge-${status}">${status.charAt(0).toUpperCase()+status.slice(1)}</span>`;
+    return `<tr>
+      <td><span style="font-family:monospace;font-size:12px;color:var(--ink3)">${r.id}</span></td>
+      <td><div class="cell-main">${r.icon||'📦'} ${r.name}</div><div class="cell-sub">${r.desc||''}</div></td>
+      <td>${r.type}</td>
+      <td>${r.qty}</td>
+      <td>${badge}</td>
+      <td>${r.location}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm btn-icon" onclick="editResource('${r.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteResource('${r.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAdminBookings(filter = 'upcoming') {
+  const bookings = loadBookings();
+  const now = new Date();
+
+  let filtered = bookings.filter(b => {
+    if (filter === 'all') return true;
+    if (filter === 'active') return b.status === 'active' && new Date(b.pickupTime) <= now && new Date(b.returnTime) >= now;
+    if (filter === 'upcoming') return b.status === 'active' && new Date(b.pickupTime) > now;
+    if (filter === 'completed') return b.status === 'completed';
+    return true;
+  }).sort((a, b) => new Date(b.bookedAt) - new Date(a.bookedAt));
+
+  // overdue alert
+  const overdueCount = bookings.filter(b => b.status === 'active' && new Date(b.returnTime) < now).length;
+  const alertBox = document.getElementById('overdue-alert-container');
+  alertBox.innerHTML = overdueCount > 0
+    ? `<div class="overdue-alert">⚠️ ${overdueCount} booking(s) are overdue. Please follow up and mark them returned.</div>`
+    : '';
+
+  const container = document.getElementById('admin-bookings-table');
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No bookings here</div></div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Booking ID</th><th>Resource</th><th>Booked By</th>
+      <th>Pickup</th><th>Return</th><th>Status</th><th>Actions</th>
+    </tr></thead>
+    <tbody>${filtered.map(b => {
+      const overdue = b.status === 'active' && new Date(b.returnTime) < now;
+      const st = b.status === 'completed' ? 'available' : overdue ? 'overdue' : 'booked';
+      const badge = `<span class="status-badge badge-${st}">${overdue?'Overdue':b.status==='completed'?'Completed':'Active'}</span>`;
+      const actions = b.status === 'active'
+        ? `<button class="btn btn-success btn-sm" onclick="returnResource('${b.id}','${b.resourceId}')">Mark Returned</button>`
+        : '—';
+      return `<tr>
+        <td><span style="font-family:monospace;font-size:12px">${b.id}</span></td>
+        <td><div class="cell-main">${b.resourceName}</div></td>
+        <td><div class="cell-main">${b.userName}</div><div class="cell-sub">${b.rollNo} · ${b.contact}</div></td>
+        <td>${fmtDT(b.pickupTime)}</td>
+        <td>${fmtDT(b.returnTime)}</td>
+        <td>${badge}</td>
+        <td>${actions}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderMyBookings() {
+  const roll = document.getElementById('my-roll-search').value.trim().toUpperCase();
+  const bookings = loadBookings().filter(b => b.rollNo.toUpperCase() === roll);
+  const container = document.getElementById('my-bookings-table');
+  const now = new Date();
+
+  if (!roll) { container.innerHTML = ''; return; }
+
+  if (bookings.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎫</div><div class="empty-title">No bookings found</div><div class="empty-desc">No bookings for roll no. "${roll}"</div></div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Resource</th><th>Purpose</th><th>Pickup</th><th>Return</th><th>Status</th>
+    </tr></thead>
+    <tbody>${bookings.map(b => {
+      const overdue = b.status === 'active' && new Date(b.returnTime) < now;
+      const st = b.status === 'completed' ? 'available' : overdue ? 'overdue' : 'booked';
+      const badge = `<span class="status-badge badge-${st}">${overdue?'Overdue':b.status==='completed'?'Completed':'Active'}</span>`;
+      return `<tr>
+        <td><div class="cell-main">${b.resourceName}</div></td>
+        <td>${b.purpose || '—'}</td>
+        <td>${fmtDT(b.pickupTime)}</td>
+        <td>${fmtDT(b.returnTime)}</td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function populateAvailableDropdowns() {
+  const resources = loadResources();
+  const available = resources.filter(r => getResourceStatus(r.id).status === 'available');
+  const opts = available.map(r => `<option value="${r.id}">${r.name} (${r.id})</option>`).join('');
+  const fallback = `<option value="">— No available resources —</option>`;
+  ['book-resource', 'modal-resource'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = opts || fallback;
+  });
+}
+
+// ═══════════════════════════════════════════
+//  BOOKING ACTIONS
+// ═══════════════════════════════════════════
+
+let currentAdminTab = 'upcoming';
+
+function submitBookingCommon(resourceId, name, roll, contact, purpose, pickup, returnT, errElId) {
+  const errEl = document.getElementById(errElId);
+  errEl.style.display = 'none';
+
+  if (!resourceId) { errEl.textContent = 'Please select a resource.'; errEl.style.display = 'block'; return false; }
+  if (!name) { errEl.textContent = 'Name is required.'; errEl.style.display = 'block'; return false; }
+  if (!roll) { errEl.textContent = 'Roll/ID number is required.'; errEl.style.display = 'block'; return false; }
+  if (!pickup) { errEl.textContent = 'Pickup time is required.'; errEl.style.display = 'block'; return false; }
+  if (!returnT) { errEl.textContent = 'Return time is required.'; errEl.style.display = 'block'; return false; }
+
+  const now = new Date();
+  const p = new Date(pickup), r = new Date(returnT);
+  if (p < now) { errEl.textContent = 'Pickup time cannot be in the past.'; errEl.style.display = 'block'; return false; }
+  if (r <= p) { errEl.textContent = 'Return time must be after pickup time.'; errEl.style.display = 'block'; return false; }
+
+  const resources = loadResources();
+  const res = resources.find(r => r.id === resourceId);
+  if (!res) return false;
+
+  const { status } = getResourceStatus(resourceId);
+  if (status !== 'available') { errEl.textContent = 'This resource is no longer available.'; errEl.style.display = 'block'; return false; }
+
+  if (hasConflict(resourceId, pickup, returnT)) {
+    errEl.textContent = 'Conflict! This resource is already booked for part of that time slot.';
+    errEl.style.display = 'block';
+    return false;
+  }
+
+  const bookings = loadBookings();
+  const id = 'B' + String(bookings.length + 1).padStart(3, '0');
+  bookings.push({
+    id, resourceId, resourceName: res.name,
+    userName: name, rollNo: roll.toUpperCase(), contact, purpose,
+    pickupTime: pickup, returnTime: returnT,
+    status: 'active',
+    bookedAt: new Date().toISOString()
+  });
+  saveBookings(bookings);
+  return true;
+}
+
+function submitBooking() {
+  const resourceId = document.getElementById('book-resource').value;
+  const name = document.getElementById('book-name').value.trim();
+  const roll = document.getElementById('book-roll').value.trim();
+  const contact = document.getElementById('book-contact').value.trim();
+  const purpose = document.getElementById('book-purpose').value.trim();
+  const pickup = document.getElementById('book-pickup').value;
+  const returnT = document.getElementById('book-return').value;
+
+  if (submitBookingCommon(resourceId, name, roll, contact, purpose, pickup, returnT, 'err-conflict')) {
+    toast('✅ Resource booked successfully!', 'success');
+    ['book-name','book-roll','book-contact','book-purpose','book-pickup','book-return'].forEach(id => document.getElementById(id).value = '');
+    populateAvailableDropdowns();
+    refreshAll();
+  }
+}
+
+function submitModalBooking() {
+  const resourceId = document.getElementById('modal-resource').value;
+  const name = document.getElementById('modal-name').value.trim();
+  const roll = document.getElementById('modal-roll').value.trim();
+  const contact = document.getElementById('modal-contact').value.trim();
+  const purpose = document.getElementById('modal-purpose').value.trim();
+  const pickup = document.getElementById('modal-pickup').value;
+  const returnT = document.getElementById('modal-return').value;
+
+  if (submitBookingCommon(resourceId, name, roll, contact, purpose, pickup, returnT, 'modal-err')) {
+    closeModal('bookingModal');
+    toast('✅ Resource booked successfully!', 'success');
+    refreshAll();
+  }
+}
+
+function returnResource(bookingId, resourceId) {
+  showConfirm(
+    'Mark as Returned?',
+    'This will mark the resource as returned and make it available for others.',
+    () => {
+      const bookings = loadBookings();
+      const idx = bookings.findIndex(b => b.id === bookingId);
+      if (idx > -1) {
+        bookings[idx].status = 'completed';
+        bookings[idx].returnedAt = new Date().toISOString();
+        saveBookings(bookings);
+        toast('✅ Resource marked as returned!', 'success');
+        refreshAll();
+      }
+    }
+  );
+}
+
+function quickBook(resourceId) {
+  populateAvailableDropdowns();
+  document.getElementById('modal-resource').value = resourceId;
+  const now = new Date();
+  now.setMinutes(Math.ceil(now.getMinutes() / 15) * 15, 0, 0);
+  const later = new Date(now.getTime() + 2 * 3600000);
+  document.getElementById('modal-pickup').value = toLocalInput(now);
+  document.getElementById('modal-return').value = toLocalInput(later);
+  document.getElementById('modal-err').style.display = 'none';
+  openModal('bookingModal');
+}
+
+function filterMyBookings() { renderMyBookings(); }
+
+function switchAdminTab(tab, el) {
+  currentAdminTab = tab;
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderAdminBookings(tab);
+}
+
+// ═══════════════════════════════════════════
+//  RESOURCE CRUD
+// ═══════════════════════════════════════════
+
+function openAddResourceModal() {
+  document.getElementById('resource-modal-title').textContent = 'Add Resource';
+  document.getElementById('res-edit-id').value = '';
+  ['res-name','res-location','res-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('res-qty').value = 1;
+  document.getElementById('res-type').value = 'Projector';
+  openModal('resourceModal');
+}
+
+function editResource(id) {
+  const r = loadResources().find(r => r.id === id);
+  if (!r) return;
+  document.getElementById('resource-modal-title').textContent = 'Edit Resource';
+  document.getElementById('res-edit-id').value = id;
+  document.getElementById('res-name').value = r.name;
+  document.getElementById('res-type').value = r.type;
+  document.getElementById('res-qty').value = r.qty;
+  document.getElementById('res-location').value = r.location;
+  document.getElementById('res-desc').value = r.desc || '';
+  openModal('resourceModal');
+}
+
+function saveResource() {
+  const editId = document.getElementById('res-edit-id').value;
+  const name = document.getElementById('res-name').value.trim();
+  const type = document.getElementById('res-type').value;
+  const qty = parseInt(document.getElementById('res-qty').value) || 1;
+  const location = document.getElementById('res-location').value.trim();
+  const desc = document.getElementById('res-desc').value.trim();
+
+  if (!name) { toast('Resource name is required', 'error'); return; }
+  if (!location) { toast('Location is required', 'error'); return; }
+
+  const iconMap = { 'Projector': '📽️', 'Lab Equipment': '🔬', 'Camera': '📷', 'Other': '📦' };
+  const icon = iconMap[type] || '📦';
+
+  const resources = loadResources();
+
+  if (editId) {
+    const idx = resources.findIndex(r => r.id === editId);
+    if (idx > -1) Object.assign(resources[idx], { name, type, qty, location, desc, icon });
+  } else {
+    const newId = 'R' + String(resources.length + 1).padStart(3, '0');
+    resources.push({ id: newId, name, type, qty, location, desc, icon });
+  }
+
+  saveResources(resources);
+  closeModal('resourceModal');
+  toast(editId ? '✅ Resource updated!' : '✅ Resource added!', 'success');
+  refreshAll();
+}
+
+function deleteResource(id) {
+  const r = loadResources().find(r => r.id === id);
+  if (!r) return;
+  const { status } = getResourceStatus(id);
+  if (status !== 'available') {
+    toast('Cannot delete a booked resource. Return it first.', 'error');
+    return;
+  }
+  showConfirm('Delete Resource?', `This will permanently delete "${r.name}".`, () => {
+    const resources = loadResources().filter(r => r.id !== id);
+    saveResources(resources);
+    toast('🗑️ Resource deleted.', 'info');
+    refreshAll();
+  });
+}
+
+// ═══════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const navMap = { dashboard: 0, book: 1, mybookings: 2, admin: 3, resources: 4 };
+  const items = document.querySelectorAll('.nav-item');
+  if (items[navMap[name]]) items[navMap[name]].classList.add('active');
+
+  const titles = {
+    dashboard: 'Dashboard', book: 'Book a Resource', mybookings: 'My Bookings',
+    admin: 'Admin Panel', resources: 'Manage Resources'
+  };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+
+  if (name === 'book' || name === 'dashboard') populateAvailableDropdowns();
+  if (name === 'admin') renderAdminBookings(currentAdminTab);
+  if (name === 'resources') renderResourcesTable();
+  closeSidebar();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openBookingModal() {
+  populateAvailableDropdowns();
+  document.getElementById('modal-err').style.display = 'none';
+  ['modal-name','modal-roll','modal-contact','modal-purpose'].forEach(id => document.getElementById(id).value = '');
+  const now = new Date();
+  now.setMinutes(Math.ceil(now.getMinutes() / 15) * 15, 0, 0);
+  document.getElementById('modal-pickup').value = toLocalInput(now);
+  document.getElementById('modal-return').value = toLocalInput(new Date(now.getTime() + 2*3600000));
+  openModal('bookingModal');
+}
+
+let confirmCallback = null;
+
+function showConfirm(title, message, onConfirm) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  confirmCallback = onConfirm;
+  document.getElementById('confirm-ok-btn').onclick = () => {
+    closeModal('confirmModal');
+    if (confirmCallback) confirmCallback();
+  };
+  openModal('confirmModal');
+}
+
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function fmtDT(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function toLocalInput(d) {
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+function refreshAll() {
+  renderResourceGrid();
+  renderResourcesTable();
+  updateStats();
+  populateAvailableDropdowns();
+  if (currentAdminTab) renderAdminBookings(currentAdminTab);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) closeModal(this.id);
+  });
+});
+
+// ═══════════════════════════════════════════
+//  AUTO-REFRESH & INIT
+// ═══════════════════════════════════════════
+
+seedData();
+refreshAll();
+setInterval(refreshAll, 60000); // refresh every minute for overdue checks
+</script>
+</body>
+</html>
